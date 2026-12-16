@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thermophysical Properties Finder</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<section id="welcome" class="welcome" aria-labelledby="w-h">
+<div class="w-top"><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id" aria-pressed="true">ID</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></div>
+<div class="w-main">
+<div class="w-body">
+<img class="w-mark" src="assets/mark.svg" alt="" width="84" height="84">
+<span class="w-eye" data-t="w_eye">Selamat datang</span>
+<h1 id="w-h">Thermophysical Properties Finder</h1>
+<p class="w-lead" data-t="w_lead">Cari properti termofisik senyawa murni, yaitu massa jenis, kalor jenis, viskositas, konduktivitas termal, viskositas kinematik, dan bilangan Prandtl, langsung dari persamaan pada tabel Perry’s Chemical Engineers’ Handbook.</p>
+<button type="button" id="w-start" class="w-cta"><span data-t="w_start">Mulai</span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+<p class="w-by" data-t="ft1">Dibuat oleh <b>Muhammad Faiq Fathur Rokhmat</b> dan <b>Ardanu Fikri Adi</b></p>
+</div>
+<div class="w-feats">
+<div class="w-feat"><b data-t="w_f1h">Cari lewat nama, rumus, atau CAS</b><span data-t="w_f1p">345 senyawa murni dari tabel Perry.</span></div>
+<div class="w-feat"><b data-t="w_f2h">Dipisah per fase</b><span data-t="w_f2p">Cair, uap, dan gas, dengan sumber tabel di setiap baris.</span></div>
+<div class="w-feat"><b data-t="w_f3h">Satuan SI dan British</b><span data-t="w_f3p">Hasil dalam dua sistem satuan, siap disalin ke laporan.</span></div>
+</div>
+</div>
+</section>
+<div id="app" hidden>
+<header class="hd"><a href="#" id="home" class="brand" aria-label="Kembali ke halaman sambutan" data-ta="w_home_a"><img class="mark" src="assets/mark.svg" alt="" width="48" height="48">
+<div><h1>Thermophysical Properties Finder</h1><p data-t="sub">Cari properti termofisik senyawa dalam satuan SI dan British</p></div></a><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id" aria-pressed="true">ID</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></header>
+<main class="layout"><aside class="side">
+<section class="card" aria-label="Input">
+<div class="grid">
+<div class="f"><label for="c" data-t="lbl_c">Nama senyawa atau rumus kimia</label><input id="c" list="dl" placeholder="mis. Water, H2O, atau 7732-18-5" data-tp="ph_c" autocomplete="off"></div>
+<div class="f"><label for="t" data-t="lbl_t">Temperatur</label><input id="t" type="number" step="any" value="300" inputmode="decimal"></div>
+<div class="f"><label for="u" data-t="unit">Satuan</label><select id="u"><option value="K">K</option><option value="C">°C</option><option value="F">°F</option></select></div>
+</div>
+<datalist id="dl"></datalist>
+<p id="msg" class="msg" role="status" aria-live="polite" hidden></p>
+<div id="sugg" class="sugg"></div>
+<label class="chk"><input type="checkbox" id="x"> <span data-t="chk_x">Izinkan ekstrapolasi di luar rentang (kurang akurat)</span></label>
+</section>
+<section class="card" id="info" aria-live="polite"></section>
+<nav class="seg" aria-label="Pilih fase" data-ta="ar_seg"><button type="button" data-ph="all" aria-pressed="true" data-t="s_all">Semua</button><button type="button" data-ph="cair" aria-pressed="false" data-t="s_cair">Cair</button><button type="button" data-ph="uap" aria-pressed="false" data-t="s_uap">Uap</button><button type="button" data-ph="gas" aria-pressed="false">Gas</button></nav>
+<div class="tools"><button type="button" id="b-copy" data-t="b_copy">Salin hasil</button><button type="button" id="b-csv" data-t="b_csv">Unduh CSV</button><span id="toolmsg" class="toolmsg" role="status" aria-live="polite"></span></div>
+<textarea id="copybox" class="copybox" rows="8" readonly hidden aria-label="Teks hasil untuk disalin" data-ta="ar_copy"></textarea>
+</aside><div class="results">
+<section class="card" id="ph-cair" aria-label="Fase cair"><h2 data-t="h_cair">Fase cair</h2><div class="wrap"><table><thead><tr><th data-t="th_sym">Simbol</th><th data-t="th_prop">Properti</th><th>SI</th><th>British</th><th data-t="th_rg">Rentang (K)</th><th data-t="th_src">Sumber</th></tr></thead><tbody id="tb-cair"></tbody></table></div></section>
+<section class="card" id="ph-uap" aria-label="Fase uap"><h2 data-t="h_uap">Fase uap</h2><div class="grid p">
+<div class="f"><label for="p" data-t="lbl_p">Tekanan (untuk massa jenis uap)</label><input id="p" type="number" step="any" min="0" value="101.325" inputmode="decimal"></div>
+<div class="f"><label for="pu" data-t="unit">Satuan</label><select id="pu"><option value="kPa">kPa</option><option value="atm">atm</option><option value="bar">bar</option></select></div>
+</div>
+<p class="warn" id="uapwarn" role="status" hidden></p><div class="wrap"><table><thead><tr><th data-t="th_sym">Simbol</th><th data-t="th_prop">Properti</th><th>SI</th><th>British</th><th data-t="th_rg">Rentang (K)</th><th data-t="th_src">Sumber</th></tr></thead><tbody id="tb-uap"></tbody></table></div></section>
+<section class="card" id="ph-gas" aria-label="Fase gas (gas ideal)"><h2 data-t="h_gas">Fase gas (gas ideal)</h2><div class="wrap"><table><thead><tr><th data-t="th_sym">Simbol</th><th data-t="th_prop">Properti</th><th>SI</th><th>British</th><th data-t="th_rg">Rentang (K)</th><th data-t="th_src">Sumber</th></tr></thead><tbody id="tb-gas"></tbody></table></div></section>
+<section class="card" id="chart-card" aria-label="Grafik terhadap temperatur"><h2 data-t="h_chart">Grafik terhadap temperatur</h2>
+<div class="grid g2"><div class="f"><label for="cp-prop" data-t="th_prop">Properti</label><select id="cp-prop"></select></div>
+<label class="chk"><input type="checkbox" id="cp-log"> <span data-t="chk_log">Skala log pada sumbu y</span></label></div>
+<p id="cp-cap" class="capt"></p><div id="chart" class="chart"></div></section>
+<section class="card" id="cmp-card" aria-label="Bandingkan dua kondisi"><h2 data-t="h_cmp">Bandingkan dua kondisi</h2>
+<label class="chk"><input type="checkbox" id="cmp-on"> <span data-t="chk_cmp">Aktifkan pembanding (kondisi A = masukan utama di atas)</span></label>
+<div id="cmp-fields" hidden><div class="grid">
+<div class="f"><label for="c2" data-t="lbl_c2">Kondisi B: senyawa</label><input id="c2" list="dl" autocomplete="off" placeholder="mis. Ethanol" data-tp="ph_c2"></div>
+<div class="f"><label for="t2" data-t="lbl_t2">Temperatur B</label><input id="t2" type="number" step="any" inputmode="decimal"></div>
+<div class="f"><label for="u2" data-t="unit">Satuan</label><select id="u2"><option value="K">K</option><option value="C">°C</option><option value="F">°F</option></select></div></div></div>
+<p class="warn" id="cmp-msg" hidden></p>
+<div class="wrap" id="cmp-wrap" hidden><table><thead><tr><th data-t="th_sym">Simbol</th><th data-t="th_prop">Properti</th><th id="cmp-ha">A</th><th id="cmp-hb">B</th><th data-t="th_diff">Selisih B terhadap A</th></tr></thead><tbody id="tb-cmp"></tbody></table></div>
+<p class="note" data-t="note_cmp">Satuan SI. Tekanan fase uap dan pilihan ekstrapolasi mengikuti masukan utama.</p></section>
+<section class="card"><p class="note" data-t="note_main">ν = μ/ρ dan Pr = C<sub>p</sub>μ/k, dihitung dari properti fase yang sama. Pr uap memakai C<sub>p</sub> gas ideal. Massa jenis uap tidak ada di tabel, jadi dihitung dengan ρ = PM/(ZRT) pada tekanan yang kamu isi. Z dari korelasi virial Pitzer (Z = 1 + (B⁰ + ωB¹)P<sub>r</sub>/T<sub>r</sub>) memakai T<sub>c</sub>, P<sub>c</sub>, dan ω dari Tabel 2-141. Korelasi ini hanya cocok untuk uap yang jauh dari kondisi jenuh. Jika P di atas tekanan jenuh pada T itu (Tabel 2-8), senyawa berupa cair dan nilai uap tidak dihitung. Sumber: Perry’s Chemical Engineers’ Handbook, 8th ed. Ekstrapolasi hanya dibolehkan sampai 25% lebar rentang atau 25 K dari batas, mana yang lebih besar.</p></section>
+</div></main>
+<details class="card legend"><summary data-t="sum_lg">Arti simbol dan istilah</summary><dl>
+<dt>ρ</dt><dd data-t="lg1">Massa jenis (massa per volume). Cair dari Tabel 2-32; uap dihitung dari ρ = PM/(ZRT).</dd>
+<dt>C<sub>p</sub></dt><dd data-t="lg2">Kalor jenis pada tekanan tetap. "Gas ideal" berarti nilai pada tekanan rendah.</dd>
+<dt>μ</dt><dd data-t="lg3">Viskositas dinamik, hambatan fluida terhadap aliran.</dd>
+<dt>ν</dt><dd data-t="lg4">Viskositas kinematik, ν = μ/ρ.</dd>
+<dt>k</dt><dd data-t="lg5">Konduktivitas termal, kemampuan menghantarkan panas.</dd>
+<dt>Pr</dt><dd data-t="lg6">Bilangan Prandtl, Pr = C<sub>p</sub>μ/k. Tanpa satuan.</dd>
+<dt>Z</dt><dd data-t="lg7">Faktor kompresibilitas. Z = 1 berarti gas ideal.</dd>
+<dt data-t="lgt8">P jenuh</dt><dd data-t="lg8">Tekanan saat cair dan uap setimbang pada suatu temperatur. Jika tekanan di atasnya, zat berupa cair.</dd>
+<dt data-t="lgt9">Rentang</dt><dd data-t="lg9">Batas temperatur berlakunya persamaan tabel.</dd>
+</dl></details>
+<section class="card about" id="about" aria-labelledby="about-h">
+<h2 id="about-h" data-t="ab_h">Tentang dan kontak</h2>
+<p data-t="ab_p">Thermophysical Properties Finder menghitung properti termofisik senyawa murni (massa jenis, kalor jenis, viskositas, konduktivitas termal, ν, dan Pr) dari persamaan dan koefisien pada Perry’s Chemical Engineers’ Handbook. Dibuat oleh Muhammad Faiq Fathur Rokhmat dan Ardanu Fikri Adi. Ada saran atau menemukan nilai yang janggal? Hubungi:</p>
+<div class="contact">
+<a class="cbtn" href="https://www.instagram.com/0faik3/" target="_blank" rel="noopener noreferrer" aria-label="Buka Instagram @0faik3" data-ta="ab_ig_a"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" stroke="none"/></svg><span><small>Instagram</small><b>@0faik3</b></span></a>
+<a class="cbtn" href="tel:+6282116603276" aria-label="Telepon 082116603276" data-ta="ab_tel_a"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span><small data-t="ab_tel">Telepon</small><b>0821 1660 3276</b></span></a>
+</div>
+</section>
+<footer><img class="flogo" src="assets/logo.svg" alt="Thermophysical Properties Finder" height="40"><p data-t="ft1">Dibuat oleh <b>Muhammad Faiq Fathur Rokhmat</b> dan <b>Ardanu Fikri Adi</b></p>
+<p data-t="ft2">Sumber data: Perry’s Chemical Engineers’ Handbook, 8th ed., Tabel 2-8, 2-32, 2-141, 2-153, 2-156, 2-312 sampai 2-315 (DIPPR, 2007).</p></footer>
+</div>
+<script src="js/i18n.js"></script><script src="js/data.js"></script><script src="js/calc.js"></script><script src="js/app.js"></script><script src="js/chart.js"></script><script src="js/export.js"></script><script src="js/compare.js"></script>
+</body></html>
